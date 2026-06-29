@@ -1,0 +1,96 @@
+global:
+  environment: production
+  domain: smartcampus.local
+
+redis:
+  enabled: true
+  image: redis:7-alpine
+  port: 6379
+
+mosquitto:
+  enabled: true
+  image: eclipse-mosquitto:2
+  port: 1883
+
+kafka:
+  enabled: true
+  image: confluentinc/cp-kafka:7.5.0
+  port: 9092
+
+influxdb:
+  enabled: true
+  image: influxdb:2.7-alpine
+  port: 8086
+  secrets:
+    adminToken: "my-super-secret-auth-token"
+    password: "adminpassword"
+
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  port: 5432
+  secrets:
+    password: "campus_password"
+
+services:
+  device:
+    name: device-service
+    image: campus-device-service:latest
+    port: 8080
+    replicas: 2
+    cpu: "200m"
+    memory: "256Mi"
+  
+  ingestion:
+    name: ingestion-service
+    image: campus-ingestion-service:latest
+    port: 8081
+    replicas: 2
+    cpu: "200m"
+    memory: "256Mi"
+
+  analytics:
+    name: analytics-service
+    image: campus-analytics-service:latest
+    port: 8082
+    replicas: 2
+    cpu: "500m"
+    memory: "512Mi"
+
+  alerting:
+    name: alerting-service
+    image: campus-alerting-service:latest
+    port: 8083
+    replicas: 2
+    cpu: "200m"
+    memory: "256Mi"
+
+  dashboard:
+    name: dashboard-service
+    image: campus-dashboard-service:latest
+    port: 8084
+    replicas: 2
+    cpu: "200m"
+    memory: "256Mi"
+
+  frontend:
+    name: frontend
+    image: campus-frontend:latest
+    port: 80
+    replicas: 2
+    cpu: "100m"
+    memory: "128Mi"
+
+kong:
+  enabled: true
+  image: kong:3.6
+  proxyPort: 8000
+  adminPort: 8001
+  replicas: 2
+
+monitoring:
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+    adminPassword: admin

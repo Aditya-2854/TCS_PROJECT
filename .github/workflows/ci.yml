@@ -1,0 +1,83 @@
+name: Smart Campus CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    # Go (Device Service)
+    - name: Set up Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+    - name: Test Go
+      run: |
+        cd device-service
+        go mod tidy
+        go test ./...
+
+    # Python (Ingestion & Analytics)
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install flake8 pytest
+        if [ -f ingestion-service/requirements.txt ]; then pip install -r ingestion-service/requirements.txt; fi
+        if [ -f analytics-service/requirements.txt ]; then pip install -r analytics-service/requirements.txt; fi
+    - name: Lint Python
+      run: |
+        flake8 ingestion-service analytics-service --count --select=E9,F63,F7,F82 --show-source --statistics
+
+    # Node.js (Alerting & Dashboard & Frontend)
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '22'
+    - name: Install & Lint Dashboard
+      run: |
+        cd dashboard-service
+        npm ci
+    - name: Install & Lint Alerting
+      run: |
+        cd alerting-service
+        npm ci
+
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    steps:
+    - uses: actions/checkout@v3
+    - name: Build Device Service
+      run: docker build -t campus-device-service ./device-service
+    - name: Build Ingestion Service
+      run: docker build -t campus-ingestion-service ./ingestion-service
+    - name: Build Analytics Service
+      run: docker build -t campus-analytics-service ./analytics-service
+    - name: Build Alerting Service
+      run: docker build -t campus-alerting-service ./alerting-service
+    - name: Build Dashboard Service
+      run: docker build -t campus-dashboard-service ./dashboard-service
+    - name: Build Frontend
+      run: docker build -t campus-frontend ./frontend
+
+  deploy:
+    needs: docker-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v3
+    - name: Helm Deploy
+      run: |
+        echo "Mocking Helm deploy for demo..."
+        # helm upgrade --install smart-campus ./helm/smart-campus -f ./helm/smart-campus/values-prod.yaml

@@ -1,0 +1,81 @@
+{{- range $key, $val := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $val.name }}
+  labels:
+    app: {{ $val.name }}
+spec:
+  replicas: {{ $val.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $val.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $val.name }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "{{ $val.port }}"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: {{ $val.name }}
+          image: "{{ $val.image }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: {{ $val.port }}
+          resources:
+            requests:
+              cpu: {{ $val.cpu }}
+              memory: {{ $val.memory }}
+            limits:
+              cpu: {{ $val.cpu }}
+              memory: {{ $val.memory }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ $val.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ $val.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $val.name }}
+  labels:
+    app: {{ $val.name }}
+spec:
+  selector:
+    app: {{ $val.name }}
+  ports:
+    - protocol: TCP
+      port: {{ $val.port }}
+      targetPort: {{ $val.port }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $val.name }}-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $val.name }}
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 75
+{{- end }}

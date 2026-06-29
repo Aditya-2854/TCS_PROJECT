@@ -1,0 +1,70 @@
+_format_version: "3.0"
+services:
+  - name: device-service
+    url: http://device-service:8080
+    routes:
+      - name: device-route
+        paths:
+          - /api/devices
+        strip_path: true
+        
+  - name: ingestion-service
+    url: http://ingestion-service:8081
+    routes:
+      - name: ingestion-route
+        paths:
+          - /api/ingestion
+        strip_path: true
+        
+  - name: analytics-service
+    url: http://analytics-service:8082
+    routes:
+      - name: analytics-route
+        paths:
+          - /api/analytics
+        strip_path: true
+        
+  - name: alerting-service
+    url: http://alerting-service:8083
+    routes:
+      - name: alerting-route
+        paths:
+          - /api/alerts
+        strip_path: true
+        
+  - name: dashboard-service
+    url: http://dashboard-service:8084
+    routes:
+      - name: dashboard-route
+        paths:
+          - /api/dashboard
+          - /api/auth
+        strip_path: true
+
+plugins:
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - OPTIONS
+      headers:
+        - Accept
+        - Accept-Version
+        - Content-Length
+        - Content-MD5
+        - Content-Type
+        - Date
+        - Authorization
+      exposed_headers:
+        - Authorization
+      credentials: true
+      max_age: 3600
+  - name: rate-limiting
+    config:
+      minute: 100
+      policy: local

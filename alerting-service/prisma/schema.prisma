@@ -1,0 +1,29 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Alert {
+  id              String    @id @default(uuid())
+  sensorId        String    @map("sensor_id")
+  building        String
+  sensorType      String    @map("sensor_type")
+  currentValue    Float     @map("current_value")
+  expectedValue   Float?    @map("expected_value")
+  severity        String    // LOW, MEDIUM, HIGH, CRITICAL
+  status          String    @default("OPEN") // OPEN, ACKNOWLEDGED, RESOLVED
+  createdAt       DateTime  @default(now()) @map("created_at")
+  resolvedAt      DateTime? @map("resolved_at")
+  acknowledgedBy  String?   @map("acknowledged_by")
+  acknowledgedAt  DateTime? @map("acknowledged_at")
+
+  @@index([status])
+  @@index([severity])
+  @@index([sensorId])
+  @@map("alerts")
+}

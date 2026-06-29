@@ -1,0 +1,230 @@
+basePath: /
+definitions:
+  models.APIError:
+    properties:
+      error:
+        type: string
+      status:
+        type: string
+      timestamp:
+        type: string
+    type: object
+  models.APIResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  models.Device:
+    properties:
+      building:
+        type: string
+      floor:
+        type: integer
+      id:
+        type: string
+      installation_date:
+        type: string
+      last_seen:
+        type: string
+      metadata:
+        additionalProperties: true
+        type: object
+      name:
+        type: string
+      status:
+        description: online, offline, maintenance
+        type: string
+      type:
+        type: string
+    required:
+    - building
+    - floor
+    - id
+    - name
+    - type
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@smartcampus.com
+    name: API Support
+  description: REST API for managing IoT devices in the Smart Campus Monitoring Platform.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  termsOfService: http://swagger.io/terms/
+  title: Smart Campus Device Service API
+  version: "1.0"
+paths:
+  /devices:
+    get:
+      description: Retrieves all registered devices
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.APIError'
+      summary: Get all devices
+      tags:
+      - devices
+    post:
+      consumes:
+      - application/json
+      description: Adds a new device to the system
+      parameters:
+      - description: Device object
+        in: body
+        name: device
+        required: true
+        schema:
+          $ref: '#/definitions/models.Device'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.APIError'
+      summary: Register a new device
+      tags:
+      - devices
+  /devices/{id}:
+    delete:
+      description: Deletes an existing device by ID
+      parameters:
+      - description: Device ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.APIError'
+      summary: Delete a device
+      tags:
+      - devices
+    get:
+      description: Retrieves a device by its ID
+      parameters:
+      - description: Device ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.APIError'
+      summary: Get a single device
+      tags:
+      - devices
+    put:
+      consumes:
+      - application/json
+      description: Updates metadata for an existing device
+      parameters:
+      - description: Device ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Device object
+        in: body
+        name: device
+        required: true
+        schema:
+          $ref: '#/definitions/models.Device'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.APIError'
+      summary: Update a device
+      tags:
+      - devices
+  /devices/{id}/heartbeat:
+    put:
+      description: Updates the last seen timestamp of an existing device
+      parameters:
+      - description: Device ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.APIResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.APIError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.APIError'
+      summary: Heartbeat a device
+      tags:
+      - devices
+swagger: "2.0"
